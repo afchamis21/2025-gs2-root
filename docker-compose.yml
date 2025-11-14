@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # The API Gateway (YARP)
+  gateway:
+    build:
+      context: . # Looks for Dockerfile in this directory
+      dockerfile: ./ModelChanger.Gateway/ModelChanger.Gateway/Dockerfile
+      args:
+        PROJECT_PATH: ./ModelChanger.Gateway/ModelChanger.Gateway/ModelChanger.Gateway.csproj 
+    container_name: gateway
+    ports:
+      - "7000:8080" # Maps your host port 7000 to the container's port 8080
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+    depends_on:
+      - authservice
+      - modelservice
+
+  # The Auth Service
+  authservice:
+    build:
+      context: .
+      dockerfile: ./ModelChanger.AuthService/ModelChanger.AuthService/Dockerfile
+      args:
+        PROJECT_PATH: ./ModelChanger.AuthService/ModelChanger.AuthService/ModelChanger.AuthService.csproj
+    container_name: authservice
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+    # We don't map ports, as it will only be accessed by the gateway
+    # (unless you want to test it directly)
+
+  # The Model Service
+  modelservice:
+    build:
+      context: .
+      dockerfile: ./ModelChanger.ModelService/ModelChanger/Dockerfile
+      args:
+        PROJECT_PATH: ./ModelChanger.ModelService/ModelChanger/ModelChanger.csproj
+    container_name: modelservice
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
